@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gita Voice</title>
+<style>
+  :root{--bg:#fbf6ec;--card:#fff;--ink:#2b2118;--mute:#7a6a58;--accent:#b4501e;--line:#eadfcd}
+  @media (prefers-color-scheme:dark){:root{--bg:#171310;--card:#221c17;--ink:#f3eadc;--mute:#b3a390;--accent:#e8833f;--line:#3a3027}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+  main{max-width:640px;margin:0 auto;padding:24px 16px 200px}
+  h1{margin:0;text-align:center;font-family:Georgia,serif}
+  .sub{text-align:center;color:var(--mute);margin:4px 0 16px}
+  .bar{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:14px}
+  select,input,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+  button{cursor:pointer}
+  .msg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:14px;white-space:pre-wrap}
+  .me{margin-left:48px;border-color:var(--accent)}
+  details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+  summary{cursor:pointer;color:var(--accent);font-weight:600}
+  .sa{font-size:18px;margin:8px 0}.tr{color:var(--mute);font-style:italic;margin:0}
+  footer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px}
+  .dock{max-width:640px;margin:0 auto;text-align:center}
+  #mic{width:76px;height:76px;border-radius:50%;background:var(--accent);color:#fff;border:0;font-size:30px}
+  #mic.on{animation:p 1.2s infinite}
+  @keyframes p{0%{box-shadow:0 0 0 0 rgba(200,90,30,.6)}100%{box-shadow:0 0 0 18px rgba(200,90,30,0)}}
+  #status{color:var(--mute);font-size:14px;margin:6px 0}
+  form{display:flex;gap:8px}form input{flex:1;min-width:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Gita Voice</h1>
+  <p class="sub">Ask a question. Hear an answer grounded in the Bhagavad Gita.</p>
+  <div class="bar">
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+    </select>
+    <label><input type="checkbox" id="auto"> Hands-free</label>
+    <button type="button" id="stop">Stop</button>
+  </div>
+  <div id="log" aria-live="polite"></div>
+  <p class="sub" style="font-size:13px;margin-top:20px">AI-generated explanations can be wrong. Check them against a trusted edition.</p>
+</main>
+<footer><div class="dock">
+  <button id="mic" type="button" aria-label="Speak">🎤</button>
+  <div id="status">Tap the mic and speak</div>
+  <form id="form"><input id="text" maxlength="500" placeholder="Or type your question" autocomplete="off"><button>Ask</button></form>
+</div></footer>
+<script>
+const $ = (id) => document.getElementById(id);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const synth = window.speechSynthesis;
+const history = [];
+let rec = null, busy = false, turn = 0, code = "";
+try { code = sessionStorage.getItem("code") || ""; } catch {}
+
+const locale = () => ($("lang").value === "hi" ? "hi-IN" : "en-IN");
+const status = (t) => ($("status").textContent = t);
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+function show(cls, text, verses = []) {
+  const box = el("div", "msg " + cls, text);
+  for (const v of verses) {
+    const d = el("details");
+    d.append(el("summary", "", "Bhagavad Gita " + v.ref),
+             el("p", "sa", v.sanskrit), el("p", "tr", v.transliteration));
+    box.append(d);
+  }
+  $("log").append(box);
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function stopAll() {
+  turn++;
+  if (rec) { rec.onend = null; rec.abort(); rec = null; }
+  synth?.cancel();
+  $("mic").classList.remove("on");
+  busy = false;
+  status("Tap the mic and speak");
+}
+
+// Speak sentence by sentence: some browsers cut off long utterances.
+function speak(text, myTurn) {
+  if (!synth) return status("This browser cannot speak. Read the answer above.");
+  const parts = text.match(/[^.!?।]+[.!?।]*/g) || [text];
+  const lang = locale();
+  const voices = synth.getVoices();
+  const voice = voices.find((v) => v.lang.replace("_", "-") === lang) ||
+                voices.find((v) => v.lang.startsWith(lang.slice(0, 2)));
+  let i = 0;
+  const next = () => {
+    if (myTurn !== turn) return;
+    if (i >= parts.length) {
+      status("Tap the mic and speak");
+      if ($("auto").checked) listen();
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(parts[i++]);
+    u.lang = lang; if (voice) u.voice = voice;
+    u.rate = 0.95; u.onend = next;
+    window.current = u; // keeps the utterance alive until onend fires
+    synth.speak(u);
+  };
+  status("Speaking… tap the mic to interrupt");
+  next();
+}
+
+async function ask(question) {
+  question = question.trim();
+  if (!question || busy) return;
+  stopAll();
+  busy = true;
+  const myTurn = turn;
+  show("me", question);
+  status("Reflecting…");
+  try {
+    const res = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-access-code": encodeURIComponent(code) },
+      body: JSON.stringify({ question, lang: $("lang").value, history }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (myTurn !== turn) return;
+    if (res.status === 401) {
+      code = prompt("Enter the access code") || "";
+      try { sessionStorage.setItem("code", code); } catch {}
+      busy = false;
+      return status("Code saved. Ask again.");
+    }
+    if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
+    history.push({ role: "user", text: question }, { role: "model", text: data.answer });
+    history.splice(0, history.length - 6);
+    show("", data.answer, data.verses);
+    busy = false;
+    speak(data.answer, myTurn);
+  } catch (e) {
+    if (myTurn !== turn) return;
+    busy = false;
+    status(e.message);
+  }
+}
+
+function listen() {
+  stopAll();
+  if (!SR) return status("Voice input is not supported here. Use Chrome, or type.");
+  // iOS only allows speech output after a user gesture, so prime it here.
+  synth?.speak(new SpeechSynthesisUtterance(""));
+  rec = new SR();
+  rec.lang = locale();
+  rec.interimResults = true;
+  let finalText = "", failed = "";
+  rec.onresult = (e) => {
+    const said = [...e.results].map((r) => r[0].transcript).join("");
+    status(said);
+    if (e.results[e.results.length - 1].isFinal) finalText = said;
+  };
+  rec.onerror = (e) => {
+    failed = e.error === "not-allowed" ? "Allow microphone access and retry."
+           : e.error === "no-speech" ? "I did not hear anything. Tap to retry."
+           : "Mic error: " + e.error;
+  };
+  rec.onend = () => {
+    rec = null;
+    $("mic").classList.remove("on");
+    if (finalText) ask(finalText);
+    else status(failed || "Tap the mic and speak");
+  };
+  rec.start();
+  $("mic").classList.add("on");
+  status("Listening…");
+}
+
+$("mic").onclick = () => (rec ? rec.stop() : listen());
+$("stop").onclick = stopAll;
+$("lang").onchange = stopAll;
+$("form").onsubmit = (e) => {
+  e.preventDefault();
+  synth?.speak(new SpeechSynthesisUtterance(""));
+  const q = $("text").value;
+  $("text").value = "";
+  busy = false;
+  ask(q);
+};
+synth?.getVoices();
+</script>
+</body>
+</html>
