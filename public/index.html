@@ -27,6 +27,15 @@
   @keyframes p{0%{box-shadow:0 0 0 0 rgba(200,90,30,.6)}100%{box-shadow:0 0 0 18px rgba(200,90,30,0)}}
   #status{color:var(--mute);font-size:14px;margin:6px 0}
   form{display:flex;gap:8px}form input{flex:1;min-width:0}
+  #stage{position:sticky;top:0;z-index:2;background:var(--bg);text-align:center;padding:8px 0}
+  #avatar{width:auto;height:clamp(150px,32vh,300px)}
+  .msg{scroll-margin-top:calc(clamp(150px,32vh,300px) + 24px)}
+  #head{transform-origin:150px 220px}
+  .speaking #head{animation:sway 3.2s ease-in-out infinite}
+  .eye{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+  @keyframes sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+  @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+  @media (prefers-reduced-motion:reduce){.speaking #head,.eye{animation:none}}
 </style>
 </head>
 <body>
@@ -40,6 +49,46 @@
     </select>
     <label><input type="checkbox" id="auto"> Hands-free</label>
     <button type="button" id="stop">Stop</button>
+  </div>
+  <div id="stage">
+  <svg id="avatar" viewBox="0 0 300 320" role="img" aria-label="Illustrated avatar of Lord Krishna">
+    <defs>
+      <radialGradient id="halo"><stop offset="0" stop-color="#fff3b8"/><stop offset=".65" stop-color="#f6c453"/><stop offset="1" stop-color="#f6c453" stop-opacity="0"/></radialGradient>
+      <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc4ee"/><stop offset="1" stop-color="#5a9bd3"/></linearGradient>
+      <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe183"/><stop offset="1" stop-color="#c98a16"/></linearGradient>
+    </defs>
+    <circle cx="150" cy="140" r="140" fill="url(#halo)"/>
+    <path d="M32 320C40 262 92 240 150 240s110 22 118 80Z" fill="url(#skin)"/>
+    <path d="M32 320C40 272 74 250 112 243L205 320Z" fill="#f4b21f"/>
+    <path d="M52 296L116 320M70 268L165 320" stroke="#c9420e" stroke-width="3" fill="none"/>
+    <path d="M100 250q50 62 100 0" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M88 256q62 98 124 0" fill="none" stroke="#fffaf0" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 12"/>
+    <g id="head">
+      <path d="M150 62C80 62 66 120 74 170c4 30-14 52-4 78 22 6 42-12 42-38l76 0c0 26 20 44 42 38 10-26-8-48-4-78 8-50-6-108-76-108Z" fill="#17131f"/>
+      <rect x="127" y="200" width="46" height="52" rx="18" fill="url(#skin)"/>
+      <ellipse cx="87" cy="152" rx="11" ry="17" fill="#6fadde"/><ellipse cx="213" cy="152" rx="11" ry="17" fill="#6fadde"/>
+      <circle cx="85" cy="180" r="11" fill="none" stroke="url(#gold)" stroke-width="5"/><circle cx="215" cy="180" r="11" fill="none" stroke="url(#gold)" stroke-width="5"/>
+      <path d="M150 74c-42 0-64 28-62 70 2 48 34 86 62 86s60-38 62-86c2-42-20-70-62-70Z" fill="url(#skin)"/>
+      <ellipse cx="115" cy="170" rx="12" ry="7" fill="#e68aa8" opacity=".35"/><ellipse cx="185" cy="170" rx="12" ry="7" fill="#e68aa8" opacity=".35"/>
+      <path d="M104 128q18-13 35-2M196 128q-18-13-35-2" fill="none" stroke="#1c1630" stroke-width="3.5" stroke-linecap="round"/>
+      <g class="eye"><path d="M104 144q18-16 36 0q-18 12-36 0Z" fill="#fff"/><circle cx="123" cy="143" r="6.5" fill="#2a1608"/><circle cx="125" cy="141" r="2" fill="#fff"/><path d="M101 143q21-19 40 0" fill="none" stroke="#17131f" stroke-width="3" stroke-linecap="round"/></g>
+      <g class="eye"><path d="M160 144q18-16 36 0q-18 12-36 0Z" fill="#fff"/><circle cx="177" cy="143" r="6.5" fill="#2a1608"/><circle cx="179" cy="141" r="2" fill="#fff"/><path d="M159 143q19-19 40 0" fill="none" stroke="#17131f" stroke-width="3" stroke-linecap="round"/></g>
+      <path d="M150 143q-3 19-8 27q8 6 16 0" fill="none" stroke="#3b77ac" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M141 94q-1 33 9 38q10-5 9-38" fill="none" stroke="#ffd54a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M150 103v22" stroke="#c4261d" stroke-width="3.5" stroke-linecap="round"/>
+      <path id="mouth" fill="#5a1522" stroke="#b8435c" stroke-width="3.5" stroke-linejoin="round"/>
+      <path id="teeth" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+      <g transform="rotate(24 190 46)">
+        <path d="M190 90V38" stroke="#3d7a2e" stroke-width="3"/>
+        <ellipse cx="190" cy="40" rx="22" ry="36" fill="#2f9e54"/><ellipse cx="190" cy="37" rx="16" ry="24" fill="#d9b23a"/>
+        <ellipse cx="190" cy="36" rx="12" ry="17" fill="#118a9c"/><ellipse cx="190" cy="39" rx="7" ry="10" fill="#1b2a7a"/>
+      </g>
+      <path d="M88 108L94 66l24 18 32-46 32 46 24-18 6 42q-62-34-124 0Z" fill="url(#gold)" stroke="#9c640b" stroke-width="2"/>
+      <path d="M87 108q63-36 126 0" fill="none" stroke="#b3231b" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="150" cy="67" r="8" fill="#c4261d"/><circle cx="116" cy="88" r="4.5" fill="#12866a"/><circle cx="184" cy="88" r="4.5" fill="#12866a"/>
+      <circle cx="150" cy="38" r="5" fill="#fffaf0"/>
+    </g>
+  </svg>
   </div>
   <div id="log" aria-live="polite"></div>
   <p class="sub" style="font-size:13px;margin-top:20px">AI-generated explanations can be wrong. Check them against a trusted edition.</p>
@@ -82,30 +131,107 @@ function stopAll() {
   turn++;
   if (rec) { rec.onend = null; rec.abort(); rec = null; }
   synth?.cancel();
+  avatar.stop();
   $("mic").classList.remove("on");
   busy = false;
   status("Tap the mic and speak");
 }
 
+// Lip-sync: text -> mouth shapes (visemes), paced to the browser's speech.
+const avatar = (() => {
+  // [half width, opening, teeth]
+  const SHAPES = { X:[20,0,0], M:[17,0,0], A:[18,24,1], E:[23,11,1], O:[12,21,0], U:[9,13,0], F:[18,5,1], C:[18,9,1] };
+  const CY = 188;
+  let seq = [], now = [20,0,0], msPer = 75, t0 = 0, at0 = 0, playing = false;
+
+  function visemes(text) {
+    const out = [], add = (v, c, d = 1) => out.push({ v, c, d });
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i].toLowerCase();
+      if (/[aअआा]/.test(ch)) add("A", i);
+      else if (/[eiyइईिीएऐेै]/.test(ch)) add("E", i);
+      else if (/[oओऔोौ]/.test(ch)) add("O", i);
+      else if (/[uwउऊुू]/.test(ch)) add("U", i);
+      else if (/[mbpपफबभम]/.test(ch)) add("M", i, .8);
+      else if (/[fvव]/.test(ch)) add("F", i, .8);
+      else if (/[0-9]/.test(ch)) add(i % 2 ? "O" : "A", i, 2.5);
+      else if (/[a-zक-ह]/.test(ch)) add("C", i, .7);
+      else if (/[\s,;:.!?।-]/.test(ch)) add("X", i, /\s/.test(ch) ? .5 : 2);
+      // A Devanagari consonant with no vowel sign or virama carries an "a" sound.
+      if (/[क-ह]/.test(ch) && /[क-ह\u0902\u0901]/.test(text[i + 1] || "")) add("A", i, .8);
+    }
+    return out;
+  }
+  function draw([w, open, teeth]) {
+    const l = 150 - w, r = 150 + w, smile = Math.max(0, 9 - open);
+    const top = CY + smile - open * .35, bottom = CY + smile + open * 1.25;
+    $("mouth").setAttribute("d", `M${l} ${CY}Q150 ${top} ${r} ${CY}Q150 ${bottom} ${l} ${CY}Z`);
+    $("teeth").setAttribute("d", teeth > .5 && open > 6
+      ? `M${150 - w * .5} ${CY + smile * .5 - open * .08}h${w}` : "");
+  }
+  function frame(time) {
+    let target = SHAPES.X;
+    if (playing) {
+      let left = (time - t0) / msPer, i = at0;
+      while (i < seq.length && left > seq[i].d) left -= seq[i++].d;
+      if (i < seq.length) target = SHAPES[seq[i].v];
+    }
+    now = now.map((n, k) => n + (target[k] - n) * .38);
+    draw(now);
+    requestAnimationFrame(frame);
+  }
+  draw(now);
+  requestAnimationFrame(frame);
+
+  return {
+    start(u) {
+      let began = 0;
+      const units = visemes(u.text);
+      const total = units.reduce((s, x) => s + x.d, 0);
+      u.onstart = () => {
+        seq = units; at0 = 0; began = t0 = performance.now(); playing = true;
+        $("avatar").classList.add("speaking");
+      };
+      // Some voices report word positions: use them to stay in step.
+      u.onboundary = (e) => {
+        const i = units.findIndex((x) => x.c >= e.charIndex);
+        if (i >= 0) { at0 = i; t0 = performance.now(); }
+      };
+      return () => { // call when the sentence ends: learn this voice's speed
+        playing = false;
+        const took = performance.now() - began;
+        if (began && total > 10) msPer = Math.min(140, Math.max(45, (msPer + took / total) / 2));
+      };
+    },
+    stop() { playing = false; $("avatar").classList.remove("speaking"); },
+  };
+})();
+
 // Speak sentence by sentence: some browsers cut off long utterances.
 function speak(text, myTurn) {
   if (!synth) return status("This browser cannot speak. Read the answer above.");
-  const parts = text.match(/[^.!?।]+[.!?।]*/g) || [text];
+  const parts = text.split(/(?<=[.!?।])\s+/); // keeps "2.47" together
   const lang = locale();
   const voices = synth.getVoices();
-  const voice = voices.find((v) => v.lang.replace("_", "-") === lang) ||
-                voices.find((v) => v.lang.startsWith(lang.slice(0, 2)));
+  const same = voices.filter((v) => v.lang.replace("_", "-") === lang);
+  const near = same.length ? same : voices.filter((v) => v.lang.startsWith(lang.slice(0, 2)));
+  // Prefer a male voice where the device has one.
+  const voice = near.find((v) => /ravi|hemant|prabhat|madhur|rishi|\bmale/i.test(v.name)) || near[0];
   let i = 0;
   const next = () => {
     if (myTurn !== turn) return;
     if (i >= parts.length) {
+      avatar.stop();
       status("Tap the mic and speak");
       if ($("auto").checked) listen();
       return;
     }
     const u = new SpeechSynthesisUtterance(parts[i++]);
     u.lang = lang; if (voice) u.voice = voice;
-    u.rate = 0.95; u.onend = next;
+    u.rate = 0.95;
+    const done = avatar.start(u);
+    u.onend = () => { done(); next(); };
+    u.onerror = () => { done(); avatar.stop(); };
     window.current = u; // keeps the utterance alive until onend fires
     synth.speak(u);
   };
@@ -133,7 +259,8 @@ async function ask(question) {
       code = prompt("Enter the access code") || "";
       try { sessionStorage.setItem("code", code); } catch {}
       busy = false;
-      return status("Code saved. Ask again.");
+      show("", "⚠️ Access code was missing or wrong. Ask your question again.");
+      return status("Ask again.");
     }
     if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
     history.push({ role: "user", text: question }, { role: "model", text: data.answer });
@@ -144,6 +271,7 @@ async function ask(question) {
   } catch (e) {
     if (myTurn !== turn) return;
     busy = false;
+    show("", "⚠️ " + e.message);
     status(e.message);
   }
 }
